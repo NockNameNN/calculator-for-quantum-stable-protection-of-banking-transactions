@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор квантово-устойчивой защиты банковских транзакций</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #2c7da0;
+      --bg: #f0f4f8;
+      --surface: #ffffff;
+      --text: #1a2b3c;
+      --muted: #5a6f7f;
+      --positive: #2ecc71;
+      --negative: #e74c3c;
+      --warn: #f1c40f;
+      --shadow: 0 8px 24px rgba(44, 125, 160, 0.12);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Roboto", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+      font-weight: 700;
+      color: var(--text);
+      max-width: 800px;
+    }
+
+    .help-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .help-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .help-btn:hover,
+    .help-btn:focus-visible {
+      background: var(--accent);
+      color: #fff;
+      outline: none;
+    }
+
+    .help-popover {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: min(320px, 90vw);
+      padding: 1rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      font-size: 0.875rem;
+      color: var(--muted);
+      z-index: 10;
+    }
+
+    .help-wrap:focus-within .help-popover,
+    .help-wrap:hover .help-popover {
+      display: block;
+    }
+
+    .help-popover a {
+      color: var(--accent);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 767px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 1rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .field {
+      margin-bottom: 1.1rem;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1 1 120px;
+      min-width: 100px;
+      accent-color: var(--accent);
+    }
+
+    .value-badge {
+      min-width: 4.5rem;
+      padding: 0.25rem 0.6rem;
+      background: var(--bg);
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid #d0dbe5;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    input[type="number"]:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .checkbox-row input {
+      width: 1.1rem;
+      height: 1.1rem;
+      accent-color: var(--accent);
+    }
+
+    .btn-reset {
+      margin-top: 1rem;
+      width: 100%;
+      padding: 0.65rem 1rem;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(44, 125, 160, 0.35);
+      transition: filter 0.15s, transform 0.1s;
+    }
+
+    .btn-reset:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-reset:active {
+      transform: scale(0.98);
+    }
+
+    .cards {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .card {
+      padding: 0.9rem 1rem;
+      background: var(--bg);
+      border-radius: 10px;
+      border-left: 4px solid var(--accent);
+    }
+
+    .card .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .card .num {
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card.savings-positive {
+      border-left-color: var(--positive);
+    }
+
+    .card.savings-positive .num {
+      color: var(--positive);
+    }
+
+    .card.savings-negative {
+      border-left-color: var(--negative);
+    }
+
+    .card.savings-negative .num {
+      color: var(--negative);
+    }
+
+    .recommendation {
+      margin-top: 1rem;
+      padding: 1rem 1.1rem;
+      border-radius: var(--radius);
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .recommendation.rec-green {
+      background: rgba(46, 204, 113, 0.15);
+      color: #1e8449;
+      border: 1px solid rgba(46, 204, 113, 0.35);
+    }
+
+    .recommendation.rec-yellow {
+      background: rgba(241, 196, 15, 0.18);
+      color: #7d6608;
+      border: 1px solid rgba(241, 196, 15, 0.45);
+    }
+
+    .recommendation.rec-red {
+      background: rgba(231, 76, 60, 0.12);
+      color: #922b21;
+      border: 1px solid rgba(231, 76, 60, 0.35);
+    }
+
+    .chart-wrap {
+      margin-top: 1.25rem;
+    }
+
+    .chart-wrap h3 {
+      margin: 0 0 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .bars {
+      display: flex;
+      margin-top: 2rem;
+      gap: 1.5rem;
+      align-items: flex-end;
+      height: 180px;
+      padding: 0.5rem 0;
+    }
+
+    .bar-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .bar-track {
+      width: 100%;
+      max-width: 100px;
+      height: 140px;
+      background: #e8eef3;
+      border-radius: 8px 8px 4px 4px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 100%;
+      border-radius: 8px 8px 0 0;
+      transition: height 0.2s ease;
+      min-height: 4px;
+    }
+
+    .bar-fill.costs {
+      background: linear-gradient(180deg, #2c7da0, #1b5f7a);
+    }
+
+    .bar-fill.damage {
+      background: linear-gradient(180deg, #e74c3c, #c0392b);
+    }
+
+    .bar-caption {
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .bar-value {
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Калькулятор квантово-устойчивой защиты банковских транзакций</h1>
+      <div class="help-wrap" tabindex="0">
+        <button type="button" class="help-btn" aria-label="Справка об источниках данных">i</button>
+        <div class="help-popover" role="tooltip">
+          Показатели затрат и ущерба основаны на исследовании «Инновационные методы защиты банковских транзакций от взлома квантовыми компьютерами» (раздел 2.4 и оценки регуляторных и репутационных рисков). Калькулятор демонстративный: при смене объёма транзакций пересчитывается удельная стоимость защиты одной операции.
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="params-heading">
+        <h2 id="params-heading">Входные параметры</h2>
+
+        <div class="field">
+          <label for="bankSize">Размер банка</label>
+          <select id="bankSize">
+            <option value="small">Малый</option>
+            <option value="medium" selected>Средний</option>
+            <option value="large">Крупный</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="transactions">Количество транзакций в год (млрд)</label>
+          <div class="slider-row">
+            <input type="range" id="transactions" min="1" max="10000" step="1" value="100" />
+            <span class="value-badge" id="transactionsOut">10</span>
+          </div>
+          <p class="field-hint">Шаг 0,1 млрд (от 0,1 до 1000). Для крупного банка при ~100 млрд транзакций стоимость защиты одной транзакции по PQC сопоставима с долями рубля из исследования.</p>
+        </div>
+
+        <div class="field">
+          <label for="probability">Вероятность квантового взлома в ближайшие 10 лет (%)</label>
+          <div class="slider-row">
+            <input type="range" id="probability" min="0" max="50" step="1" value="15" />
+            <span class="value-badge" id="probabilityOut">15</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="checkbox-row">
+            <input type="checkbox" id="useQkd" />
+            <label for="useQkd" style="margin:0">Использовать QKD на магистрали</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="qkdLength">Длина магистрали QKD (км)</label>
+          <input type="number" id="qkdLength" min="1" step="1" value="650" disabled />
+        </div>
+
+        <div class="field">
+          <label for="horizon">Горизонт планирования (лет)</label>
+          <div class="slider-row">
+            <input type="range" id="horizon" min="1" max="20" step="1" value="10" />
+            <span class="value-badge" id="horizonOut">10</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-reset" id="resetBtn">Сбросить настройки по умолчанию</button>
+      </section>
+
+      <section class="panel" aria-labelledby="results-heading">
+        <h2 id="results-heading">Результаты</h2>
+
+        <div class="cards">
+          <div class="card">
+            <div class="label">Затраты на PQC (млн ₽)</div>
+            <div class="num" id="outPqc">—</div>
+          </div>
+          <div class="card">
+            <div class="label">Затраты на QKD (млн ₽)</div>
+            <div class="num" id="outQkd">—</div>
+          </div>
+          <div class="card">
+            <div class="label">Суммарные затраты (млн ₽)</div>
+            <div class="num" id="outTotal">—</div>
+          </div>
+          <div class="card">
+            <div class="label">Ожидаемый ущерб без защиты (млн ₽)</div>
+            <div class="num" id="outDamage">—</div>
+          </div>
+          <div class="card" id="savingsCard">
+            <div class="label">Экономия (млн ₽)</div>
+            <div class="num" id="outSavings">—</div>
+          </div>
+          <div class="card">
+            <div class="label">Стоимость защиты 1 транзакции (₽)</div>
+            <div class="num" id="outPerTx">—</div>
+          </div>
+          <div class="card">
+            <div class="label">Срок окупаемости (лет)</div>
+            <div class="num" id="outPayback">—</div>
+          </div>
+        </div>
+
+        <div class="recommendation rec-green" id="recommendation" role="status"></div>
+
+        <div class="chart-wrap">
+          <h3>Суммарные затраты и ожидаемый ущерб (млн ₽)</h3>
+          <div class="bars">
+            <div class="bar-group">
+              <div class="bar-track">
+                <div class="bar-fill costs" id="barCosts" style="height:0%"></div>
+              </div>
+              <span class="bar-caption">Затраты</span>
+              <span class="bar-value" id="barCostsVal">—</span>
+            </div>
+            <div class="bar-group">
+              <div class="bar-track">
+                <div class="bar-fill damage" id="barDamage" style="height:0%"></div>
+              </div>
+              <span class="bar-caption">Ожидаемый ущерб</span>
+              <span class="bar-value" id="barDamageVal">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PQC = {
+        small: { min: 12, max: 28 },
+        medium: { min: 67, max: 140 },
+        large: { min: 320, max: 535 },
+      };
+
+      const DAMAGE_BLN = {
+        small: 8.8,
+        medium: 26.4,
+        large: 88,
+      };
+
+      const QKD_EQUIP_MLN = 20;
+      const QKD_FIBER_PER_KM = 0.4;
+
+      const el = {
+        bankSize: document.getElementById("bankSize"),
+        transactions: document.getElementById("transactions"),
+        transactionsOut: document.getElementById("transactionsOut"),
+        probability: document.getElementById("probability"),
+        probabilityOut: document.getElementById("probabilityOut"),
+        useQkd: document.getElementById("useQkd"),
+        qkdLength: document.getElementById("qkdLength"),
+        horizon: document.getElementById("horizon"),
+        horizonOut: document.getElementById("horizonOut"),
+        resetBtn: document.getElementById("resetBtn"),
+        outPqc: document.getElementById("outPqc"),
+        outQkd: document.getElementById("outQkd"),
+        outTotal: document.getElementById("outTotal"),
+        outDamage: document.getElementById("outDamage"),
+        outSavings: document.getElementById("outSavings"),
+        outPerTx: document.getElementById("outPerTx"),
+        outPayback: document.getElementById("outPayback"),
+        savingsCard: document.getElementById("savingsCard"),
+        recommendation: document.getElementById("recommendation"),
+        barCosts: document.getElementById("barCosts"),
+        barDamage: document.getElementById("barDamage"),
+        barCostsVal: document.getElementById("barCostsVal"),
+        barDamageVal: document.getElementById("barDamageVal"),
+      };
+
+      function formatIntSpaces(n) {
+        const s = Math.round(n).toString();
+        return s.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+      }
+
+      function formatMln(n) {
+        const fixed = Number.isFinite(n) ? n.toFixed(2) : "0";
+        const [a, b] = fixed.split(".");
+        return formatIntSpaces(Number(a)) + "," + b;
+      }
+
+      function formatRubPerTx(n) {
+        if (!Number.isFinite(n)) return "—";
+        return n.toFixed(3).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+      }
+
+      function formatYearsOneDecimal(n) {
+        return n.toFixed(1).replace(".", ",") + " лет";
+      }
+
+      function avgPqc(key) {
+        const r = PQC[key];
+        return (r.min + r.max) / 2;
+      }
+
+      function calculate() {
+        const bankKey = el.bankSize.value;
+        const costPQC = avgPqc(bankKey);
+
+        const txBln = Number(el.transactions.value) / 10;
+        const prob = Number(el.probability.value);
+        const horizon = Number(el.horizon.value);
+        const useQkd = el.useQkd.checked;
+        const lengthKm = Number(el.qkdLength.value) || 0;
+
+        const costQKD = useQkd ? QKD_EQUIP_MLN + lengthKm * QKD_FIBER_PER_KM : 0;
+        const totalCosts = costPQC + costQKD;
+
+        const baseDamageMln = DAMAGE_BLN[bankKey] * 1000;
+        const expectedDamage =
+          baseDamageMln * (prob / 100) * (horizon / 10);
+
+        const savings = expectedDamage - totalCosts;
+
+        const perTx =
+          txBln > 0 ? costPQC / (txBln * 1000) : NaN;
+
+        let paybackText = "∞";
+        if (expectedDamage > 0) {
+          const perYear = expectedDamage / horizon;
+          if (perYear > 0) {
+            paybackText = formatYearsOneDecimal(totalCosts / perYear);
+          }
+        }
+
+        el.outPqc.textContent = formatMln(costPQC) + " млн ₽";
+        el.outQkd.textContent = formatMln(costQKD) + " млн ₽";
+        el.outTotal.textContent = formatMln(totalCosts) + " млн ₽";
+        el.outDamage.textContent = formatMln(expectedDamage) + " млн ₽";
+        el.outSavings.textContent =
+          (savings >= 0 ? "" : "−") +
+          formatMln(Math.abs(savings)) +
+          " млн ₽";
+        el.outPerTx.textContent = Number.isFinite(perTx)
+          ? formatRubPerTx(perTx) + " ₽"
+          : "—";
+        el.outPayback.textContent =
+          paybackText === "∞" ? "∞" : paybackText.replace(",", ".") + " лет";
+
+        el.savingsCard.classList.remove("savings-positive", "savings-negative");
+        if (savings >= 0) {
+          el.savingsCard.classList.add("savings-positive");
+        } else {
+          el.savingsCard.classList.add("savings-negative");
+        }
+
+        let recClass = "rec-red";
+        let recText =
+          "🔴 Затраты значительно выше ожидаемого ущерба. Миграция нецелесообразна.";
+        if (savings > 0) {
+          recClass = "rec-green";
+          recText =
+            "✅ Переход экономически оправдан. Начинайте миграцию в ближайший год.";
+        } else if (savings > -50) {
+          recClass = "rec-yellow";
+          recText =
+            "⚠️ Затраты немного превышают ожидаемый ущерб. Рекомендуется отложить старт на 1–2 года или рассмотреть только PQC без QKD.";
+        }
+        el.recommendation.className = "recommendation " + recClass;
+        el.recommendation.textContent = recText;
+
+        const maxBar = Math.max(totalCosts, expectedDamage, 1);
+        const hCost = (totalCosts / maxBar) * 100;
+        const hDmg = (expectedDamage / maxBar) * 100;
+        el.barCosts.style.height = hCost + "%";
+        el.barDamage.style.height = hDmg + "%";
+        el.barCostsVal.textContent = formatMln(totalCosts) + " млн ₽";
+        el.barDamageVal.textContent = formatMln(expectedDamage) + " млн ₽";
+      }
+
+      function syncOutputs() {
+        const txVal = Number(el.transactions.value) / 10;
+        el.transactionsOut.textContent =
+          (Math.round(txVal * 10) / 10).toString().replace(".", ",");
+        el.probabilityOut.textContent = el.probability.value;
+        el.horizonOut.textContent = el.horizon.value;
+      }
+
+      function onQkdToggle() {
+        el.qkdLength.disabled = !el.useQkd.checked;
+        calculate();
+      }
+
+      function resetDefaults() {
+        el.bankSize.value = "medium";
+        el.transactions.value = "100";
+        el.probability.value = "15";
+        el.useQkd.checked = false;
+        el.qkdLength.value = "650";
+        el.horizon.value = "10";
+        onQkdToggle();
+        syncOutputs();
+        calculate();
+      }
+
+      [
+        el.bankSize,
+        el.transactions,
+        el.probability,
+        el.horizon,
+        el.qkdLength,
+      ].forEach(function (node) {
+        node.addEventListener("input", function () {
+          syncOutputs();
+          calculate();
+        });
+        node.addEventListener("change", function () {
+          syncOutputs();
+          calculate();
+        });
+      });
+
+      el.useQkd.addEventListener("change", onQkdToggle);
+      el.resetBtn.addEventListener("click", resetDefaults);
+
+      syncOutputs();
+      onQkdToggle();
+    })();
+  </script>
+</body>
+</html>
